@@ -1,0 +1,26 @@
+# Environments and secrets
+.env
+.env.*
+!.env.example
+
+# Python caches and virtual environments
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+
+# Local runtime state
+data/
+tmp/
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+
+# OS / editors
+.DS_Store
