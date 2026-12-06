@@ -1,0 +1,68 @@
+{
+  "$schema": "https://photon.codes/schema/template/v1.json",
+  "specVersion": 1,
+  "compatibilityDate": "2026-10-13",
+
+  "name": "agno-agent",
+  "version": "0.1.0",
+  "title": "Agno Agent",
+  "description": "A personal AI assistant on iMessage, WhatsApp, Telegram, SMS, and email with persistent memory, built on Agno AgentOS and Photon.",
+  "icon": "./icon.svg",
+  "categories": ["assistant"],
+  "author": { "name": "Unic", "url": "https://github.com/YuniqueUnic" },
+  "license": "Apache-2.0",
+  "links": {
+    "source": "https://github.com/YuniqueUnic/agno-agent",
+    "docs": "./README.md",
+  },
+
+  "channels": [
+    { "type": "imessage", "lines": ["shared", "dedicated"], "defaultLine": "shared" },
+    { "type": "whatsapp_personal", "lines": ["shared", "dedicated"], "defaultLine": "shared" },
+    { "type": "whatsapp_business" },
+    { "type": "telegram" },
+    { "type": "sms" },
+    { "type": "email" },
+  ],
+
+  // Connects outbound to Photon's Socket.IO event stream, so no public URL is required.
+  "delivery": { "type": "stream" },
+
+  "bindings": {
+    "PHOTON_PROJECT_ID": "photon.project.id",
+    "PHOTON_API_KEY": "photon.project.secret",
+    "PHOTON_API_URL": "photon.api.url",
+    "PHOTON_ALLOWED_USERS": "photon.owner.phones",
+  },
+
+  "vars": {
+    "OPENROUTER_API_KEY": {
+      "type": "secret",
+      "title": "OpenRouter API key",
+      "description": "Pays for the model Agno Agent runs on. OpenRouter bills you for what the agent uses.",
+      "link": "https://openrouter.ai/settings/keys",
+      "placeholder": "sk-or-v1-…",
+      "pattern": "^sk-or-",
+    },
+    "AGNO_MODEL": {
+      "title": "Model",
+      "description": "An OpenRouter model that supports tool calling. Defaults to openrouter/auto; use openrouter/free to try it on a free OpenRouter account with no credits.",
+      "default": "openrouter/auto",
+      "advanced": true,
+      "link": "https://openrouter.ai/models",
+      "placeholder": "openrouter/auto",
+    },
+  },
+
+  "hosts": {
+    "railway": {
+      "build": { "type": "dockerfile", "path": "Dockerfile" },
+      // Stores the Agno SQLite database (history + user memories) and the Photon stream cursor.
+      "volumes": [{ "mountPath": "/data", "sizeMB": 1024 }],
+      // Two replicas on one Photon project would both answer every message.
+      "replicas": 1,
+      "restartPolicy": "on-failure",
+    },
+  },
+  "selfRun": { "guide": "./README.md#run-it-yourself", "envFile": ".env" },
+}

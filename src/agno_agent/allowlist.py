@@ -1,0 +1,201 @@
+"""Sender allowlist enforcement matching Photon template conventions."""
+
+from __future__ import annotations
+
+import logging
+import re
+from collections import OrderedDict
+from collections.abc import Mapping
+from enum import Enum, auto
+from typing import Protocol
+
+from agno_photon.delivery import Disposition
+from agno_photon.events import PhotonEvent
+from photon_api import ApiError, AsyncPhoton, TransportError
+from photon_api.rpc_generated import GetUserInput, GetUserPath
+
+logger = logging.getLogger(__name__)
+
+_PHONE_LIKE_RE = re.compile(r"^[\d\s().+-]+$")
+_NON_PHONE_CHARS_RE = re.compile(r"[^\d+]")
+_MAX_CACHE_SIZE = 1024
+
+
+class AllowDecision(Enum):
+    """Explicit outcome of checking an inbound sender against the allowlist."""
+
+    ALLOW = auto()
+    DENY = auto()
+    RETRY = auto()
+
+
+def normalize_handle(handle: str) -> str:
+    """Normalize phone numbers to E.164-like digits/+ and other handles to lowercase."""
+    value = handle.strip().lower()
+    if not value:
+        return ""
+    if _PHONE_LIKE_RE.match(value):
+        return _NON_PHONE_CHARS_RE.sub("", value)
+    return value
+
+
+def parse_allowed_users(raw: str | None) -> frozenset[str]:
+    """Parse a comma-separated PHOTON_ALLOWED_USERS value into normalized handles."""
+    if not raw:
+        return frozenset()
+    normalized = (normalize_handle(part) for part in raw.split(","))
+    return frozenset(item for item in normalized if item)
+
+
+class HandleLookup(Protocol):
+    """Resolve a Photon sender user ID to its normalized platform handle."""
+
+    async def lookup_handle(self, sender_id: str) -> str | None: ...
+
+    async def aclose(self) -> None: ...
+
+
+class PhotonHandleLookup:
+    """Resolve and cache sender handles through the public Photon Python SDK."""
+
+    def __init__(
+        self,
+        *,
+        project_id: str,
+        api_key: str,
+        base_url: str,
+        cache_size: int = _MAX_CACHE_SIZE,
+    ) -> None:
+        self._project_id = project_id
+        self._cache_size = cache_size
+        self._cache: OrderedDict[str, str | None] = OrderedDict()
+        self._sdk = AsyncPhoton(
+            base_url=base_url,
+            headers={"Authorization": f"Bearer {api_key}"},
+        )
+
+    async def lookup_handle(self, sender_id: str) -> str | None:
+        if sender_id in self._cache:
+            self._cache.move_to_end(sender_id)
+            return self._cache[sender_id]
+
+        user = await self._sdk.projects.get_user(
+            GetUserInput(path=GetUserPath(id=self._project_id, userId=sender_id))
+        )
+        handle = _extract_handle(user)
+        self._remember(sender_id, handle)
+        return handle
+
+    def _remember(self, sender_id: str, handle: str | None) -> None:
+        self._cache[sender_id] = handle
+        self._cache.move_to_end(sender_id)
+        while len(self._cache) > self._cache_size:
+            self._cache.popitem(last=False)
+
+    async def aclose(self) -> None:
+        await self._sdk.close()
+
+
+def _extract_handle(user: object) -> str | None:
+    if user is None:
+        return None
+    inner = getattr(user, "root", user)
+    nested = getattr(inner, "root", inner)
+    handle = getattr(nested, "handle", None)
+    if isinstance(handle, str) and handle.strip():
+        return normalize_handle(handle)
+    return None
+
+
+class AllowlistGuard:
+    """Decide whether an inbound Photon sender is permitted to invoke the agent."""
+
+    def __init__(
+        self,
+        allowed_users: frozenset[str],
+        lookup: HandleLookup | None = None,
+    ) -> None:
+        self._allowed = allowed_users
+        self._lookup = lookup
+
+    @property
+    def enabled(self) -> bool:
+        return bool(self._allowed)
+
+    async def check(self, sender_id: str) -> AllowDecision:
+        if not self._allowed:
+            return AllowDecision.ALLOW
+        if normalize_handle(sender_id) in self._allowed:
+            return AllowDecision.ALLOW
+        if self._lookup is None:
+            return AllowDecision.DENY
+
+        try:
+            handle = await self._lookup.lookup_handle(sender_id)
+        except TransportError as exc:
+            logger.warning("Temporary error resolving sender %s: %s", sender_id, exc)
+            return AllowDecision.RETRY
+        except ApiError as exc:
+            status = exc.status
+            if status in {408, 429} or status >= 500:
+                logger.warning("Retryable Photon API error (%s) for sender %s", status, sender_id)
+                return AllowDecision.RETRY
+            logger.warning("Non-retryable Photon API error (%s) for sender %s", status, sender_id)
+            return AllowDecision.DENY
+
+        if handle is not None and handle in self._allowed:
+            return AllowDecision.ALLOW
+        return AllowDecision.DENY
+
+    async def aclose(self) -> None:
+        if self._lookup is not None:
+            await self._lookup.aclose()
+
+
+class BatchResponder(Protocol):
+    """Subset of PhotonResponder used by PhotonInterface."""
+
+    async def handle(self, event: PhotonEvent) -> Disposition: ...
+
+    async def handle_batch(self, events: list[PhotonEvent]) -> Mapping[str, Disposition]: ...
+
+
+class FilteredResponder:
+    """Wrap a PhotonResponder to enforce AllowlistGuard before running the agent."""
+
+    def __init__(self, inner: BatchResponder, guard: AllowlistGuard) -> None:
+        self._inner = inner
+        self._guard = guard
+
+    async def handle(self, event: PhotonEvent) -> Disposition:
+        if event.message is None:
+            return await self._inner.handle(event)
+        decision = await self._guard.check(event.message.sender_id)
+        if decision is AllowDecision.DENY:
+            return Disposition.SKIPPED
+        if decision is AllowDecision.RETRY:
+            return Disposition.RETRY
+        return await self._inner.handle(event)
+
+    async def handle_batch(self, events: list[PhotonEvent]) -> dict[str, Disposition]:
+        if not self._guard.enabled:
+            return dict(await self._inner.handle_batch(events))
+
+        dispositions: dict[str, Disposition] = {}
+        allowed_events: list[PhotonEvent] = []
+        for event in events:
+            if event.message is None:
+                allowed_events.append(event)
+                continue
+            decision = await self._guard.check(event.message.sender_id)
+            if decision is AllowDecision.DENY:
+                dispositions[event.id] = Disposition.SKIPPED
+            elif decision is AllowDecision.RETRY:
+                dispositions[event.id] = Disposition.RETRY
+            else:
+                allowed_events.append(event)
+
+        if allowed_events:
+            inner_results = await self._inner.handle_batch(allowed_events)
+            dispositions.update(inner_results)
+        return dispositions
