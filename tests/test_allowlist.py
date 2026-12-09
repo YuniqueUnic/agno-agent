@@ -52,10 +52,21 @@ class _StubResponder:
         return {event.id: Disposition.HANDLED for event in events}
 
 
-def _message_event(event_id: str, sender_id: str) -> PhotonEvent:
+def _message_event(
+    event_id: str,
+    sender_id: str,
+    *,
+    event_type: str = "message.received",
+    kind: str = "human",
+    handle: str | None = None,
+) -> PhotonEvent:
+    sent_by: dict[str, str] = {"id": sender_id, "kind": kind}
+    if handle is not None:
+        sent_by["handle"] = handle
     return PhotonEvent(
         id=event_id,
-        type="message.received",
+        type=event_type,
+        raw={"id": event_id, "type": event_type, "data": {"object": {"sentBy": sent_by}}},
         message=PhotonMessage(
             id=f"msg_{event_id}",
             platform="imessage",
@@ -155,6 +166,51 @@ async def test_filtered_responder_routes_batch_by_decision() -> None:
         "evt_other": Disposition.HANDLED,
     }
     assert inner.batch_events == ["evt_ok", "evt_other"]
+
+
+async def test_filtered_responder_answers_only_human_received_messages() -> None:
+    lookup = _StubLookup({})
+    inner = _StubResponder()
+    responder = FilteredResponder(inner, AllowlistGuard(frozenset(), lookup=lookup))
+
+    events = [
+        _message_event("evt_human", "pho_usr_human"),
+        _message_event("evt_agent", "pho_usr_bot", kind="agent"),
+        _message_event("evt_sent", "pho_usr_line", event_type="message.sent"),
+        _message_event("evt_no_sender", "pho_usr_x").model_copy(update={"raw": {}}),
+    ]
+    result = await responder.handle_batch(events)
+
+    assert result == {
+        "evt_human": Disposition.HANDLED,
+        "evt_agent": Disposition.SKIPPED,
+        "evt_sent": Disposition.SKIPPED,
+        "evt_no_sender": Disposition.SKIPPED,
+    }
+    assert inner.batch_events == ["evt_human"]
+    assert await responder.handle(events[1]) is Disposition.SKIPPED
+    assert inner.single_events == []
+
+
+async def test_filtered_responder_uses_event_handle_before_lookup() -> None:
+    lookup = _StubLookup({})
+    guard = AllowlistGuard(frozenset({"+15551234567"}), lookup=lookup)
+    inner = _StubResponder()
+    responder = FilteredResponder(inner, guard)
+
+    events = [
+        _message_event("evt_ok", "pho_usr_ok", handle="+1 (555) 123-4567"),
+        _message_event("evt_no", "pho_usr_no", handle="+10000000000"),
+        _message_event("evt_status", "pho_usr_line", event_type="message.delivered"),
+    ]
+    result = await responder.handle_batch(events)
+
+    assert result == {
+        "evt_ok": Disposition.HANDLED,
+        "evt_no": Disposition.SKIPPED,
+        "evt_status": Disposition.SKIPPED,
+    }
+    assert lookup.calls == []
 
 
 async def test_photon_handle_lookup_caches_and_extracts_nested_handle(

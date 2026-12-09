@@ -28,7 +28,8 @@ def test_from_env_uses_defaults() -> None:
     assert cfg.data_dir == Path("data")
     assert cfg.db_path == Path("data/agno.db")
     assert cfg.cursor_path == Path("data/photon-cursor.json")
-    assert cfg.host == "0.0.0.0"
+    assert cfg.host == "127.0.0.1"
+    assert cfg.os_security_key is None
     assert cfg.port == 8000
     assert cfg.history_runs == 8
     assert cfg.enable_user_memories is True
@@ -44,6 +45,7 @@ def test_from_env_parses_overrides_and_allowlist() -> None:
         "HOST": "127.0.0.1",
         "PORT": "9090",
         "AGNO_HISTORY_RUNS": "12",
+        "OS_SECURITY_KEY": " key-from-env ",
     }
     cfg = AppConfig.from_env(env)
     assert cfg.photon_api_url == "https://api.staging.photon.codes"
@@ -53,6 +55,14 @@ def test_from_env_parses_overrides_and_allowlist() -> None:
     assert cfg.host == "127.0.0.1"
     assert cfg.port == 9090
     assert cfg.history_runs == 12
+    assert cfg.os_security_key == "key-from-env"
+    assert "key-from-env" not in repr(cfg)
+
+
+@pytest.mark.parametrize("raw_key", ["", "   "])
+def test_from_env_treats_blank_security_key_as_unset(raw_key: str) -> None:
+    cfg = AppConfig.from_env({**_base_env(), "OS_SECURITY_KEY": raw_key})
+    assert cfg.os_security_key is None
 
 
 def test_from_env_reports_all_missing_required_vars() -> None:

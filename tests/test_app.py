@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
 from pathlib import Path
 
 from agno.agent import Agent
@@ -54,3 +55,24 @@ async def test_create_agent_os_wires_agent_interface_and_health_route(tmp_path: 
     assert response.status_code == 200
 
     await interface.aclose()
+
+
+async def test_agent_os_api_requires_the_security_key(tmp_path: Path) -> None:
+    unset = create_agent_os(_make_config(tmp_path), allowlist_guard=AllowlistGuard(frozenset()))
+    configured = create_agent_os(
+        replace(_make_config(tmp_path), os_security_key="test-key"),
+        allowlist_guard=AllowlistGuard(frozenset()),
+    )
+    unset_client = TestClient(unset.get_app())
+    client = TestClient(configured.get_app())
+
+    assert unset_client.get("/health").status_code == 200
+    assert unset_client.get("/openapi.json").status_code == 404
+    assert unset_client.get("/agents").status_code == 401
+    assert client.get("/agents").status_code == 401
+    assert client.get("/agents", headers={"Authorization": "Bearer wrong"}).status_code == 401
+    assert client.get("/agents", headers={"Authorization": "Bearer test-key"}).status_code == 200
+
+    for agent_os in (unset, configured):
+        assert agent_os.interfaces is not None
+        await agent_os.interfaces[0].aclose()

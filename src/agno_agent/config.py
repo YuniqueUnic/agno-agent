@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import os
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 from agno_agent.allowlist import parse_allowed_users
@@ -12,7 +12,7 @@ from agno_agent.allowlist import parse_allowed_users
 DEFAULT_PHOTON_API_URL = "https://api.photon.codes"
 DEFAULT_OPENROUTER_MODEL = "openrouter/auto"
 DEFAULT_DATA_DIR = "data"
-DEFAULT_HOST = "0.0.0.0"
+DEFAULT_HOST = "127.0.0.1"
 DEFAULT_PORT = 8000
 DEFAULT_HISTORY_RUNS = 8
 
@@ -46,12 +46,14 @@ class AppConfig:
     """Immutable application configuration."""
 
     photon_project_id: str
-    photon_api_key: str
+    photon_api_key: str = field(repr=False)
     photon_api_url: str
     allowed_users: frozenset[str]
-    openrouter_api_key: str
+    openrouter_api_key: str = field(repr=False)
     model_id: str
     data_dir: Path
+    # Bearer token for the AgentOS HTTP API; None when OS_SECURITY_KEY is unset or blank.
+    os_security_key: str | None = field(default=None, repr=False)
     host: str = DEFAULT_HOST
     port: int = DEFAULT_PORT
     history_runs: int = DEFAULT_HISTORY_RUNS
@@ -79,6 +81,7 @@ class AppConfig:
         host = source.get("HOST", "").strip() or DEFAULT_HOST
         port = _parse_positive_int(source, "PORT", DEFAULT_PORT)
         history_runs = _parse_positive_int(source, "AGNO_HISTORY_RUNS", DEFAULT_HISTORY_RUNS)
+        os_security_key = source.get("OS_SECURITY_KEY", "").strip() or None
 
         return cls(
             photon_project_id=photon_project_id,
@@ -88,6 +91,7 @@ class AppConfig:
             openrouter_api_key=openrouter_api_key,
             model_id=model_id,
             data_dir=data_dir,
+            os_security_key=os_security_key,
             host=host,
             port=port,
             history_runs=history_runs,

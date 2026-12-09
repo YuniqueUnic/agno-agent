@@ -122,11 +122,19 @@ class AllowlistGuard:
     def enabled(self) -> bool:
         return bool(self._allowed)
 
-    async def check(self, sender_id: str) -> AllowDecision:
+    async def check(self, sender_id: str, handle: str | None = None) -> AllowDecision:
+        """Decide on a sender; ``handle`` is the event's own sender handle, when it carries one.
+
+        The handle on the event is the sender's User snapshot, so it decides without a lookup.
+        """
         if not self._allowed:
             return AllowDecision.ALLOW
         if normalize_handle(sender_id) in self._allowed:
             return AllowDecision.ALLOW
+        if handle is not None and handle.strip():
+            if normalize_handle(handle) in self._allowed:
+                return AllowDecision.ALLOW
+            return AllowDecision.DENY
         if self._lookup is None:
             return AllowDecision.DENY
 
@@ -160,42 +168,59 @@ class BatchResponder(Protocol):
     async def handle_batch(self, events: list[PhotonEvent]) -> Mapping[str, Disposition]: ...
 
 
+def _sender_snapshot(event: PhotonEvent) -> Mapping[str, object]:
+    """The ``sentBy`` User snapshot of a ``message.*`` event, or an empty mapping."""
+    data = event.raw.get("data")
+    obj = data.get("object") if isinstance(data, Mapping) else None
+    sent_by = obj.get("sentBy") if isinstance(obj, Mapping) else None
+    return sent_by if isinstance(sent_by, Mapping) else {}
+
+
 class FilteredResponder:
-    """Wrap a PhotonResponder to enforce AllowlistGuard before running the agent."""
+    """Wrap a PhotonResponder so only allowed people reach the agent.
+
+    Only ``message.received`` events sent by a human are answered. Other message events
+    (outbound, status, edits) and messages from other agents are skipped before any
+    allowlist lookup, which also keeps two agents from answering each other in a loop.
+    """
 
     def __init__(self, inner: BatchResponder, guard: AllowlistGuard) -> None:
         self._inner = inner
         self._guard = guard
 
-    async def handle(self, event: PhotonEvent) -> Disposition:
+    async def _screen(self, event: PhotonEvent) -> Disposition | None:
+        """Return the final disposition for a filtered event, or None to pass it on."""
         if event.message is None:
-            return await self._inner.handle(event)
-        decision = await self._guard.check(event.message.sender_id)
+            return None
+        sender = _sender_snapshot(event)
+        if event.type != "message.received" or sender.get("kind") != "human":
+            return Disposition.SKIPPED
+        handle = sender.get("handle")
+        decision = await self._guard.check(
+            event.message.sender_id, handle if isinstance(handle, str) else None
+        )
         if decision is AllowDecision.DENY:
             return Disposition.SKIPPED
         if decision is AllowDecision.RETRY:
             return Disposition.RETRY
+        return None
+
+    async def handle(self, event: PhotonEvent) -> Disposition:
+        screened = await self._screen(event)
+        if screened is not None:
+            return screened
         return await self._inner.handle(event)
 
     async def handle_batch(self, events: list[PhotonEvent]) -> dict[str, Disposition]:
-        if not self._guard.enabled:
-            return dict(await self._inner.handle_batch(events))
-
         dispositions: dict[str, Disposition] = {}
-        allowed_events: list[PhotonEvent] = []
+        passed: list[PhotonEvent] = []
         for event in events:
-            if event.message is None:
-                allowed_events.append(event)
-                continue
-            decision = await self._guard.check(event.message.sender_id)
-            if decision is AllowDecision.DENY:
-                dispositions[event.id] = Disposition.SKIPPED
-            elif decision is AllowDecision.RETRY:
-                dispositions[event.id] = Disposition.RETRY
+            screened = await self._screen(event)
+            if screened is None:
+                passed.append(event)
             else:
-                allowed_events.append(event)
+                dispositions[event.id] = screened
 
-        if allowed_events:
-            inner_results = await self._inner.handle_batch(allowed_events)
-            dispositions.update(inner_results)
+        if passed:
+            dispositions.update(await self._inner.handle_batch(passed))
         return dispositions
