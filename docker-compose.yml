@@ -4,7 +4,8 @@ services:
     env_file:
       - .env
     ports:
-      - "${PORT:-8000}:8000"
+      # Published on loopback only; the container listens on ${PORT:-8000} inside.
+      - "127.0.0.1:${PORT:-8000}:${PORT:-8000}"
     volumes:
       - agno-agent-data:/data
     restart: unless-stopped

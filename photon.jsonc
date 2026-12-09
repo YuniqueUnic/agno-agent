@@ -52,6 +52,13 @@
       "link": "https://openrouter.ai/models",
       "placeholder": "openrouter/auto",
     },
+    // Protects the AgentOS HTTP API, which can run the agent outside a conversation.
+    "OS_SECURITY_KEY": {
+      "type": "secret",
+      "title": "AgentOS security key",
+      "description": "Bearer token for the AgentOS HTTP API. Every route except /, /health and /info requires it.",
+      "generate": { "type": "random", "bytes": 32, "encoding": "hex" },
+    },
   },
 
   "hosts": {

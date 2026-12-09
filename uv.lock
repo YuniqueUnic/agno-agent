@@ -79,7 +79,7 @@ dev = [
 
 [[package]]
 name = "agno-photon"
-version = "0.1.1"
+version = "0.1.2"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "agno" },
@@ -91,9 +91,9 @@ dependencies = [
     { name = "pydantic" },
     { name = "python-socketio", extra = ["asyncio-client"] },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/ec/83/3144339f7794bccaa4be267c821deba179139e291bdf2068eb5d64235a51/agno_photon-0.1.1.tar.gz", hash = "sha256:6327163437f334feca51123956c8c470e4357e3f319005095610893f3d809d17", size = 73740, upload-time = "2026-12-03T07:00:52.809Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/26/17/ba6400d3df531cb1d8df7009cb8e95273458fcac167b3ab4b0c18829097a/agno_photon-0.1.2.tar.gz", hash = "sha256:c87f862143152810fdd498186095a8a8794a7cb2a622590a6c04d118ebd90086", size = 73751, upload-time = "2026-12-07T09:54:56.87Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/84/23/714c4feab02ce4db49720984522999d9435eabf9ce88c32a0ea7e215114c/agno_photon-0.1.1-py3-none-any.whl", hash = "sha256:1839b387e515e22a729957e25c27dd74d1581e0c6e0515770334a5cde63290ce", size = 55797, upload-time = "2026-12-03T07:00:51.679Z" },
+    { url = "https://files.pythonhosted.org/packages/ef/8b/ebf0a2cbd076ef9e65a8c1d2aecb41bcd03fb84b2cf0f26cae12758735d9/agno_photon-0.1.2-py3-none-any.whl", hash = "sha256:5de06eed6777731239ed34c6b958a976ef4e788326e28fc3df8bee5c6fdc8942", size = 55801, upload-time = "2026-12-07T09:54:55.556Z" },
 ]
 
 [package.optional-dependencies]
@@ -878,7 +878,7 @@ wheels = [
 
 [[package]]
 name = "photonhq-api"
-version = "0.9.0"
+version = "0.10.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "email-validator" },
@@ -886,9 +886,9 @@ dependencies = [
     { name = "pydantic" },
     { name = "standardwebhooks" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/55/28/5ad696f8204a36671cf146fd986e7b04c53d83b7ab6d509a34a1b0cef198/photonhq_api-0.9.0.tar.gz", hash = "sha256:8b7935c1fc3e957c5517a2a4da7542c2d0acba3ee0899bb6c15004e4e2c26cbe", size = 218714, upload-time = "2026-12-02T10:39:05.26Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/20/42/5fb5b5891be8084ad3305d41c199c63bf879e2714887a1c37d2a1fad5197/photonhq_api-0.10.0.tar.gz", hash = "sha256:64a6d69797000674cf879faed27c950b1d35e0cd620662d336ddf323315327cb", size = 244670, upload-time = "2026-12-05T08:34:20.143Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/2b/81/e67ea344b74e95ceafb553d78a5578531a6e3d5c70b09d9728cb7f371384/photonhq_api-0.9.0-py3-none-any.whl", hash = "sha256:7b49141f0e13478671bf813fee42022149d403d67b168b2e342eb1f87ba0e3c2", size = 216247, upload-time = "2026-12-02T10:39:03.666Z" },
+    { url = "https://files.pythonhosted.org/packages/f9/87/2ac732e71f82bc22667452789217e1cc9146222f6fbe44eb0489f82dc7bf/photonhq_api-0.10.0-py3-none-any.whl", hash = "sha256:b53454b8631ac7d00d8386b133a5d7da49d740cf545848102105dad81d4724a9", size = 240246, upload-time = "2026-12-05T08:34:18.623Z" },
 ]
 
 [[package]]

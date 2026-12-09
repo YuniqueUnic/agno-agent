@@ -42,7 +42,11 @@ Because the agent uses Photon's outbound event stream, you can run it locally on
    cp .env.example .env
    ```
 
-   Fill in `PHOTON_PROJECT_ID`, `PHOTON_API_KEY`, and `OPENROUTER_API_KEY` (optionally set `PHOTON_ALLOWED_USERS` to your E.164 phone number or email).
+   Fill in `PHOTON_PROJECT_ID`, `PHOTON_API_KEY`, and `OPENROUTER_API_KEY` (optionally set `PHOTON_ALLOWED_USERS` to your E.164 phone number or email). To call the AgentOS API yourself, also set `OS_SECURITY_KEY`:
+
+   ```sh
+   openssl rand -hex 32
+   ```
 
 3. Install locked dependencies and start the agent:
 
@@ -51,7 +55,7 @@ Because the agent uses Photon's outbound event stream, you can run it locally on
    uv run python -m agno_agent
    ```
 
-The server listens on `http://0.0.0.0:8000` (health check at `GET /health`), connects to Photon's event stream, and writes SQLite and cursor files under `./data/`.
+The server listens on `http://127.0.0.1:8000` (health check at `GET /health`), connects to Photon's event stream, and writes SQLite and cursor files under `./data/`. Every AgentOS route except `/`, `/health` and `/info` requires `Authorization: Bearer <OS_SECURITY_KEY>`; the docs pages are off. Without a key, the agent generates a random one at each start, so the API stays locked.
 
 ### Option 2: Run locally with Docker
 
@@ -62,7 +66,7 @@ The server listens on `http://0.0.0.0:8000` (health check at `GET /health`), con
    docker compose up --build
    ```
 
-State is stored in the `agno-agent-data` Docker volume mounted at `/data`.
+State is stored in the `agno-agent-data` Docker volume mounted at `/data`. The port is published on `127.0.0.1` only.
 
 ## Environment variables
 
@@ -75,7 +79,8 @@ State is stored in the `agno-agent-data` Docker volume mounted at `/data`.
 | `PHOTON_API_URL` | No | `https://api.photon.codes` | Photon API origin. |
 | `PHOTON_ALLOWED_USERS` | No | *(empty)* | Comma-separated E.164 phone numbers or handles allowed to talk to the agent. Empty allows everyone. |
 | `DATA_DIR` | No | `./data` (`/data` in Docker) | Directory for `agno.db` and `photon-cursor.json`. |
-| `HOST` | No | `0.0.0.0` | HTTP bind host. |
+| `OS_SECURITY_KEY` | No | *(random per start)* | Bearer token for the AgentOS API; every route except `/`, `/health` and `/info` requires it. Generated automatically on Railway. |
+| `HOST` | No | `127.0.0.1` (`0.0.0.0` in Docker) | HTTP bind host. |
 | `PORT` | No | `8000` | HTTP bind port (injected automatically on Railway). |
 | `AGNO_HISTORY_RUNS` | No | `8` | Number of recent runs included in conversation context. |
 

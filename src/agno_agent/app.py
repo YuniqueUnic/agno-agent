@@ -2,12 +2,15 @@
 
 from __future__ import annotations
 
+import logging
+import secrets
 from typing import Any
 
 from agno.agent import Agent
 from agno.db.sqlite import SqliteDb
 from agno.models.openrouter import OpenRouter
 from agno.os import AgentOS
+from agno.os.settings import AgnoAPISettings
 from agno_photon import PhotonClient, PhotonTools
 from agno_photon.agentos import EventStreamTransport, PhotonInterface
 
@@ -18,6 +21,23 @@ from agno_agent.instructions import INSTRUCTIONS
 from agno_agent.tools import fetch_webpage, get_current_time
 
 _SCOPED_PHOTON_TOOLS = ["send_message", "list_messages"]
+
+logger = logging.getLogger(__name__)
+
+
+def _api_security_key(config: AppConfig) -> str:
+    """Return the AgentOS bearer key, generating one when none is configured.
+
+    The AgentOS HTTP API runs the agent with full project reach, outside the per-conversation
+    confinement and the sender allowlist, so it must never run without authentication.
+    """
+    if config.os_security_key is not None:
+        return config.os_security_key
+    logger.warning(
+        "OS_SECURITY_KEY is not set; the AgentOS API uses a random key for this process. "
+        "Set OS_SECURITY_KEY (e.g. `openssl rand -hex 32`) to call the API yourself."
+    )
+    return secrets.token_hex(32)
 
 
 class GuardedPhotonInterface(PhotonInterface):
@@ -115,5 +135,7 @@ def create_agent_os(
         description="Personal AI assistant connected to messaging channels through Photon.",
         agents=[agent],
         interfaces=[interface],
+        # Docs and the OpenAPI schema stay off: they are served without the key.
+        settings=AgnoAPISettings(os_security_key=_api_security_key(config), docs_enabled=False),
         telemetry=False,
     )
