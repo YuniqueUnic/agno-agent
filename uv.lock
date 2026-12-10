@@ -40,7 +40,7 @@ os = [
 
 [[package]]
 name = "agno-agent"
-version = "0.1.1"
+version = "0.1.2"
 source = { editable = "." }
 dependencies = [
     { name = "agno-photon", extra = ["agentos"] },
@@ -61,7 +61,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "agno-photon", extras = ["agentos"], specifier = ">=0.1.3,<0.2" },
+    { name = "agno-photon", extras = ["agentos"], specifier = ">=0.1.4,<0.2" },
     { name = "httpx", specifier = ">=0.28.1,<1" },
     { name = "openai", specifier = ">=1.60,<3" },
     { name = "sqlalchemy", specifier = ">=2.0,<3" },
@@ -79,7 +79,7 @@ dev = [
 
 [[package]]
 name = "agno-photon"
-version = "0.1.3"
+version = "0.1.4"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "agno" },
@@ -91,9 +91,9 @@ dependencies = [
     { name = "pydantic" },
     { name = "python-socketio", extra = ["asyncio-client"] },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/86/06/d0fbc7aaa7a5e7704890069832624bd1d616f56c2d39871395596ffc7bfc/agno_photon-0.1.3.tar.gz", hash = "sha256:f1a3bfa51b86af0c2b051586ce220a2545ff28f5d435a10e27a8d6c49685d1ae", size = 74220, upload-time = "2026-12-10T08:18:03.869Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/53/b9/c4c0daec5994453a741dbd97a53528568ca05b3c7b40c6f1dd04b979d131/agno_photon-0.1.4.tar.gz", hash = "sha256:c91ad02defa93b2e024006d2cc39242f3be8a757f16db055c3be49d9c82e1d2c", size = 75186, upload-time = "2026-12-10T16:14:08.051Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/1c/07/23886e27870d4a04d54f03141f2cf0500e339478fc23b3fe3612c91bf298/agno_photon-0.1.3-py3-none-any.whl", hash = "sha256:99df8d2fe9516d6612d1dab591b83a24ec569583c633937988e8604337b5e0ba", size = 55995, upload-time = "2026-12-10T08:18:02.383Z" },
+    { url = "https://files.pythonhosted.org/packages/9d/29/061b69119cfe949294a2ed6be7546639b542f8feb09189d648fa0ce0e779/agno_photon-0.1.4-py3-none-any.whl", hash = "sha256:007b1a762f68cc79972069c3664fa5d5ca060ab4b1491e51dcd4f7d887d4a78f", size = 56557, upload-time = "2026-12-10T16:14:06.916Z" },
 ]
 
 [package.optional-dependencies]

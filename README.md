@@ -9,7 +9,7 @@ Because it connects outbound to Photon's Socket.IO event stream, it needs **no p
 - **One-key model setup:** Uses [OpenRouter](https://openrouter.ai) with `openrouter/auto` by default, or any tool-calling model you set in `AGNO_MODEL` (set `AGNO_MODEL=openrouter/free` to try it on a free OpenRouter account with no credits).
 - **Persistent history and cross-session memory:** Stores conversation runs and learned user memories in SQLite (`/data/agno.db`).
 - **Restart-safe event delivery:** Persists the Photon event-stream cursor atomically (`/data/photon-cursor.json`) so deploys or restarts resume without missing messages.
-- **Multimodal replies:** Understands images (including HEIC attachments) sent over messaging apps and shows typing indicators while composing replies.
+- **Multimodal replies:** Understands images (including HEIC attachments) sent over messaging apps, marks your messages read, and shows typing indicators while composing replies.
 - **Zero-key built-in tools:**
   - `get_current_time` — looks up the current date and time in UTC or any IANA time zone.
   - `fetch_webpage` — reads public HTTP/HTTPS links you text it so it can summarize or answer questions (blocks private/local network addresses and caps response size).

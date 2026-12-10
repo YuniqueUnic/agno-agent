@@ -124,6 +124,7 @@ def create_agent_os(
         client=client,
         transport=EventStreamTransport(cursor_store=cursor_store),
         typing_indicator=True,
+        read_receipts=True,
         reach="conversation",
         allowlist=guard,
         close_client=True,
