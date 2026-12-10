@@ -4,7 +4,7 @@
   "compatibilityDate": "2026-10-13",
 
   "name": "agno-agent",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "title": "Agno Agent",
   "description": "A personal AI assistant on iMessage, WhatsApp, Telegram, SMS, and email with persistent memory, built on Agno AgentOS and Photon.",
   "icon": "./icon.svg",
