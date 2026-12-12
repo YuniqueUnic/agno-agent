@@ -81,6 +81,7 @@ def create_agent_os(
         project_id=config.photon_project_id,
         auth=config.photon_api_key,
         base_url=config.photon_api_url,
+        api_version=config.photon_api_version,
     )
     db = SqliteDb(id="agno-agent-db", db_file=str(config.db_path))
     model = OpenRouter(id=config.model_id, api_key=config.openrouter_api_key)

@@ -22,6 +22,7 @@ def test_from_env_uses_defaults() -> None:
     assert cfg.photon_project_id == "pho_prj_test123"
     assert cfg.photon_api_key == "pho_sk_test123"
     assert cfg.photon_api_url == "https://api.photon.codes"
+    assert cfg.photon_api_version == "2026-07-01"
     assert cfg.openrouter_api_key == "sk-or-v1-test123"
     assert cfg.model_id == "openrouter/auto"
     assert cfg.allowed_users == frozenset()
@@ -39,6 +40,7 @@ def test_from_env_parses_overrides_and_allowlist() -> None:
     env = {
         **_base_env(),
         "PHOTON_API_URL": "https://api.staging.photon.codes/",
+        "PHOTON_API_VERSION": " 2026-12-01 ",
         "PHOTON_ALLOWED_USERS": " +1 (555) 123-4567 , Alice@Example.COM , ",
         "AGNO_MODEL": "anthropic/claude-sonnet-4",
         "DATA_DIR": "/data",
@@ -49,6 +51,7 @@ def test_from_env_parses_overrides_and_allowlist() -> None:
     }
     cfg = AppConfig.from_env(env)
     assert cfg.photon_api_url == "https://api.staging.photon.codes"
+    assert cfg.photon_api_version == "2026-12-01"
     assert cfg.allowed_users == frozenset({"+15551234567", "alice@example.com"})
     assert cfg.model_id == "anthropic/claude-sonnet-4"
     assert cfg.data_dir == Path("/data")
