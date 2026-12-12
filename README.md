@@ -77,6 +77,7 @@ State is stored in the `agno-agent-data` Docker volume mounted at `/data`. The p
 | `OPENROUTER_API_KEY` | Yes | — | OpenRouter API key (`sk-or-...`). |
 | `AGNO_MODEL` | No | `openrouter/auto` | Any OpenRouter model ID that supports tool calling (use `openrouter/free` on a free account with no credits). |
 | `PHOTON_API_URL` | No | `https://api.photon.codes` | Photon API origin. |
+| `PHOTON_API_VERSION` | No | `2026-07-01` | Photon API date the agent's code is written against. Change it only together with the code. |
 | `PHOTON_ALLOWED_USERS` | No | *(empty)* | Comma-separated E.164 phone numbers or handles allowed to talk to the agent. Empty allows everyone. |
 | `DATA_DIR` | No | `./data` (`/data` in Docker) | Directory for `agno.db` and `photon-cursor.json`. |
 | `OS_SECURITY_KEY` | No | *(random per start)* | Bearer token for the AgentOS API; every route except `/`, `/health` and `/info` requires it. Generated automatically on Railway. |

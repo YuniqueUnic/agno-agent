@@ -10,6 +10,9 @@ from pathlib import Path
 from agno_agent.allowlist import parse_allowed_users
 
 DEFAULT_PHOTON_API_URL = "https://api.photon.codes"
+# The Photon API date the agent's code reads and writes. Change it only together
+# with the code, after reading that date's changelog.
+DEFAULT_PHOTON_API_VERSION = "2026-07-01"
 DEFAULT_OPENROUTER_MODEL = "openrouter/auto"
 DEFAULT_DATA_DIR = "data"
 DEFAULT_HOST = "127.0.0.1"
@@ -58,6 +61,7 @@ class AppConfig:
     port: int = DEFAULT_PORT
     history_runs: int = DEFAULT_HISTORY_RUNS
     enable_user_memories: bool = True
+    photon_api_version: str = DEFAULT_PHOTON_API_VERSION
 
     @classmethod
     def from_env(cls, env: Mapping[str, str] | None = None) -> AppConfig:
@@ -75,6 +79,9 @@ class AppConfig:
 
         photon_api_url = (
             source.get("PHOTON_API_URL", "").strip().rstrip("/") or DEFAULT_PHOTON_API_URL
+        )
+        photon_api_version = (
+            source.get("PHOTON_API_VERSION", "").strip() or DEFAULT_PHOTON_API_VERSION
         )
         model_id = source.get("AGNO_MODEL", "").strip() or DEFAULT_OPENROUTER_MODEL
         data_dir = Path(source.get("DATA_DIR", "").strip() or DEFAULT_DATA_DIR)
@@ -95,6 +102,7 @@ class AppConfig:
             host=host,
             port=port,
             history_runs=history_runs,
+            photon_api_version=photon_api_version,
         )
 
     @property
