@@ -17,7 +17,7 @@ from agno_photon.agentos import EventStreamTransport, PhotonInterface
 from agno_agent.allowlist import AllowlistGuard, FilteredResponder, PhotonHandleLookup
 from agno_agent.config import AppConfig
 from agno_agent.cursor import FileCursorStore
-from agno_agent.instructions import INSTRUCTIONS
+from agno_agent.instructions import AGENT_NAME, INSTRUCTIONS
 from agno_agent.tools import fetch_webpage, get_current_time
 
 _SCOPED_PHOTON_TOOLS = ["send_message", "list_messages"]
@@ -88,7 +88,7 @@ def create_agent_os(
 
     agent = Agent(
         id="agno-agent",
-        name="Agno Agent",
+        name=AGENT_NAME,
         model=model,
         db=db,
         instructions=INSTRUCTIONS,
@@ -133,7 +133,7 @@ def create_agent_os(
 
     return AgentOS(
         id="agno-agent-os",
-        name="Agno Agent",
+        name=AGENT_NAME,
         description="Personal AI assistant connected to messaging channels through Photon.",
         agents=[agent],
         interfaces=[interface],
