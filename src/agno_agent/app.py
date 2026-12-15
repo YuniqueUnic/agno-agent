@@ -113,6 +113,7 @@ def create_agent_os(
                 project_id=config.photon_project_id,
                 api_key=config.photon_api_key,
                 base_url=config.photon_api_url,
+                api_version=config.photon_api_version,
             )
             if config.allowed_users
             else None

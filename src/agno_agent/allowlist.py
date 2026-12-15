@@ -2,17 +2,17 @@
 
 from __future__ import annotations
 
+import importlib
 import logging
 import re
 from collections import OrderedDict
 from collections.abc import Mapping
 from enum import Enum, auto
-from typing import Protocol
+from typing import Any, Protocol
 
 from agno_photon.delivery import Disposition
 from agno_photon.events import PhotonEvent
-from photon_api import ApiError, AsyncPhoton, TransportError
-from photon_api.rpc_generated import GetUserInput, GetUserPath
+from photon_api import ApiError, TransportError
 
 logger = logging.getLogger(__name__)
 
@@ -56,7 +56,11 @@ class HandleLookup(Protocol):
 
 
 class PhotonHandleLookup:
-    """Resolve and cache sender handles through the public Photon Python SDK."""
+    """Resolve and cache sender handles through the public Photon Python SDK.
+
+    The SDK client comes from the photonhq-api entry point for ``api_version``, so every lookup
+    sends the same Photon API date as the rest of the agent.
+    """
 
     def __init__(
         self,
@@ -64,12 +68,15 @@ class PhotonHandleLookup:
         project_id: str,
         api_key: str,
         base_url: str,
+        api_version: str,
         cache_size: int = _MAX_CACHE_SIZE,
     ) -> None:
+        entry = importlib.import_module(f"photon_api.v{api_version.replace('-', '_')}")
         self._project_id = project_id
         self._cache_size = cache_size
         self._cache: OrderedDict[str, str | None] = OrderedDict()
-        self._sdk = AsyncPhoton(
+        self._rpc: Any = importlib.import_module(f"{entry.__name__}.rpc_generated")
+        self._sdk: Any = entry.AsyncPhoton(
             base_url=base_url,
             headers={"Authorization": f"Bearer {api_key}"},
         )
@@ -79,9 +86,8 @@ class PhotonHandleLookup:
             self._cache.move_to_end(sender_id)
             return self._cache[sender_id]
 
-        user = await self._sdk.projects.get_user(
-            GetUserInput(path=GetUserPath(id=self._project_id, userId=sender_id))
-        )
+        path = self._rpc.GetUserPath(id=self._project_id, userId=sender_id)
+        user = await self._sdk.projects.get_user(self._rpc.GetUserInput(path=path))
         handle = _extract_handle(user)
         self._remember(sender_id, handle)
         return handle
