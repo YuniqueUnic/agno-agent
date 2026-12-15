@@ -9,7 +9,7 @@ import pytest
 from agno_photon.delivery import Disposition
 from agno_photon.events import PhotonEvent, PhotonMessage
 from photon_api import ApiError, TransportError
-from photon_api.rpc_generated import GetUserInput
+from photon_api.v2026_07_01.rpc_generated import GetUserInput
 
 from agno_agent.allowlist import (
     AllowDecision,
@@ -220,6 +220,7 @@ async def test_photon_handle_lookup_caches_and_extracts_nested_handle(
         project_id="pho_prj_1",
         api_key="pho_sk_1",
         base_url="https://api.photon.codes",
+        api_version="2026-07-01",
     )
     calls = 0
 
