@@ -13,7 +13,7 @@ DEFAULT_PHOTON_API_URL = "https://api.photon.codes"
 # The Photon API date the agent's code reads and writes. Change it only together
 # with the code, after reading that date's changelog.
 DEFAULT_PHOTON_API_VERSION = "2026-07-01"
-DEFAULT_OPENROUTER_MODEL = "openrouter/auto"
+DEFAULT_OPENROUTER_MODEL = "openai/gpt-5-mini"
 DEFAULT_DATA_DIR = "data"
 DEFAULT_HOST = "127.0.0.1"
 DEFAULT_PORT = 8000

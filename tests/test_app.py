@@ -20,7 +20,7 @@ def _make_config(tmp_path: Path) -> AppConfig:
         photon_api_url="https://api.photon.codes",
         allowed_users=frozenset({"+15551234567"}),
         openrouter_api_key="sk-or-v1-test123",
-        model_id="openrouter/auto",
+        model_id="openai/gpt-5-mini",
         data_dir=tmp_path / "state",
     )
 

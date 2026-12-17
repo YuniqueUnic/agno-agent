@@ -4,7 +4,7 @@
   "compatibilityDate": "2026-10-13",
 
   "name": "agno-agent",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "title": "Agno Agent",
   "description": "A personal AI assistant on iMessage, WhatsApp, Telegram, SMS, and email with persistent memory, built on Agno AgentOS and Photon.",
   "icon": "./icon.svg",
@@ -46,11 +46,11 @@
     },
     "AGNO_MODEL": {
       "title": "Model",
-      "description": "An OpenRouter model that supports tool calling. Defaults to openrouter/auto; use openrouter/free to try it on a free OpenRouter account with no credits.",
-      "default": "openrouter/auto",
+      "description": "An OpenRouter model that supports tool calling. Defaults to openai/gpt-5-mini; use openrouter/free to try it on a free OpenRouter account with no credits.",
+      "default": "openai/gpt-5-mini",
       "advanced": true,
       "link": "https://openrouter.ai/models",
-      "placeholder": "openrouter/auto",
+      "placeholder": "openai/gpt-5-mini",
     },
     // Protects the AgentOS HTTP API, which can run the agent outside a conversation.
     "OS_SECURITY_KEY": {

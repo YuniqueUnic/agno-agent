@@ -6,7 +6,7 @@ Because it connects outbound to Photon's Socket.IO event stream, it needs **no p
 
 ## What it does
 
-- **One-key model setup:** Uses [OpenRouter](https://openrouter.ai) with `openrouter/auto` by default, or any tool-calling model you set in `AGNO_MODEL` (set `AGNO_MODEL=openrouter/free` to try it on a free OpenRouter account with no credits).
+- **One-key model setup:** Uses [OpenRouter](https://openrouter.ai) with `openai/gpt-5-mini` by default, or any tool-calling model you set in `AGNO_MODEL` (set `AGNO_MODEL=openrouter/free` to try it on a free OpenRouter account with no credits).
 - **Persistent history and cross-session memory:** Stores conversation runs and learned user memories in SQLite (`/data/agno.db`).
 - **Restart-safe event delivery:** Persists the Photon event-stream cursor atomically (`/data/photon-cursor.json`) so deploys or restarts resume without missing messages.
 - **Multimodal replies:** Understands images (including HEIC attachments) sent over messaging apps, marks your messages read, and shows typing indicators while composing replies.
@@ -75,7 +75,7 @@ State is stored in the `agno-agent-data` Docker volume mounted at `/data`. The p
 | `PHOTON_PROJECT_ID` | Yes | — | Photon project ID (`pho_prj_...`). |
 | `PHOTON_API_KEY` | Yes | — | Photon project API key (`pho_sk_...`). |
 | `OPENROUTER_API_KEY` | Yes | — | OpenRouter API key (`sk-or-...`). |
-| `AGNO_MODEL` | No | `openrouter/auto` | Any OpenRouter model ID that supports tool calling (use `openrouter/free` on a free account with no credits). |
+| `AGNO_MODEL` | No | `openai/gpt-5-mini` | Any OpenRouter model ID that supports tool calling (use `openrouter/free` on a free account with no credits). |
 | `PHOTON_API_URL` | No | `https://api.photon.codes` | Photon API origin. |
 | `PHOTON_API_VERSION` | No | `2026-07-01` | Photon API date the agent's code is written against. Change it only together with the code. |
 | `PHOTON_ALLOWED_USERS` | No | *(empty)* | Comma-separated E.164 phone numbers or handles allowed to talk to the agent. Empty allows everyone. |

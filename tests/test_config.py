@@ -24,7 +24,7 @@ def test_from_env_uses_defaults() -> None:
     assert cfg.photon_api_url == "https://api.photon.codes"
     assert cfg.photon_api_version == "2026-07-01"
     assert cfg.openrouter_api_key == "sk-or-v1-test123"
-    assert cfg.model_id == "openrouter/auto"
+    assert cfg.model_id == "openai/gpt-5-mini"
     assert cfg.allowed_users == frozenset()
     assert cfg.data_dir == Path("data")
     assert cfg.db_path == Path("data/agno.db")
