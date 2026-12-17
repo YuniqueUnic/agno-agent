@@ -21,7 +21,7 @@ Because it connects outbound to Photon's Socket.IO event stream, it needs **no p
 
 1. Open the [Photon Beta dashboard](https://app.beta.photon.codes/project/new?template=agno-agent) and choose **Agno Agent** (starts with a shared iMessage line by default, or pick any supported channel).
 2. Paste your **OpenRouter API key** (`OPENROUTER_API_KEY`, from [openrouter.ai/settings/keys](https://openrouter.ai/settings/keys)). Photon automatically injects `PHOTON_PROJECT_ID`, `PHOTON_API_KEY`, `PHOTON_API_URL`, and `PHOTON_ALLOWED_USERS`.
-3. Click deploy. Railway builds the pinned Dockerfile as a single replica with a 1 GB `/data` volume mounted.
+3. Click deploy. Railway builds the pinned Dockerfile and runs one replica with a volume mounted at `/data`. The volume uses your plan's default size.
 
 Once live, text your Photon line:
 
