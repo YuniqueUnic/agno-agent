@@ -4,7 +4,7 @@
   "compatibilityDate": "2026-10-13",
 
   "name": "agno-agent",
-  "version": "0.1.6",
+  "version": "0.1.7",
   "title": "Agno Agent",
   "description": "A personal AI assistant on iMessage, WhatsApp, Telegram, SMS, and email with persistent memory, built on Agno AgentOS and Photon.",
   "icon": "./icon.svg",
@@ -65,7 +65,7 @@
     "railway": {
       "build": { "type": "dockerfile", "path": "Dockerfile" },
       // Stores the Agno SQLite database (history + user memories) and the Photon stream cursor.
-      "volumes": [{ "mountPath": "/data", "sizeMB": 1024 }],
+      "volumes": [{ "mountPath": "/data" }],
       // Two replicas on one Photon project would both answer every message.
       "replicas": 1,
       "restartPolicy": "on-failure",
